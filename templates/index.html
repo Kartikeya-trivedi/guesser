@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Human baseline benchmarking for GeoAgent — explore Street View, write observations, and pin your guess on the map.">
+    <meta name="keywords" content="geoguessr, human baseline, geography benchmark, street view">
+    <meta property="og:title" content="GeoAgent — Human Baseline">
+    <meta property="og:description"
+        content="Record your reasoning while guessing locations. Baseline data for GeoAgent evaluation.">
+    <meta property="og:type" content="website">
+    <title>GeoAgent — Human Baseline</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧑‍🔬</text></svg>">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/login.css">
+    <link rel="stylesheet" href="/static/css/human_baseline.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="overlay">
+        <div class="login-box hb-login-box">
+            <div class="hb-login-icon">🧑‍🔬</div>
+            <h2>Human Baseline</h2>
+            <p>Enter your name to start a benchmarking session</p>
+            <div class="input-group">
+                <label for="username">Your Name</label>
+                <input type="text" id="username" placeholder="e.g. Soham" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Session Key</label>
+                <input type="password" id="password" value="human-baseline" placeholder="Session Key">
+            </div>
+            <button id="login-btn" class="btn btn-primary hb-btn">Start Session</button>
+            <p id="login-msg" class="error-msg"></p>
+        </div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen hidden">
+        <div class="start-content">
+            <h1 class="game-title hb-title">Human Baseline</h1>
+            <div id="session-info" class="session-badge hidden"></div>
+            <p class="game-subtitle">Explore, observe, and guess — your reasoning matters!</p>
+            <div class="game-info hb-info-card">
+                <div class="info-item">
+                    <span class="info-icon">🧑‍🔬</span>
+                    <span>5 annotators · Custom splits · 1200 total</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">⭐</span>
+                    <span>5000 max points per round</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">📝</span>
+                    <span>Write what clues you spot before guessing</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">💾</span>
+                    <span>Auto-saved after every round — stop anytime</span>
+                </div>
+            </div>
+
+            <div class="annotator-section">
+                <div class="annotator-label">Select your annotator slot</div>
+                <div id="annotator-selector" class="annotator-cards">
+                    <!-- Dynamically populated from /api/config -->
+                </div>
+                <p class="annotator-hint">Each slot covers a non-overlapping sequential set of locations</p>
+            </div>
+
+            <!-- Rounds picker -->
+            <div class="rounds-picker">
+                <label for="rounds-input" class="rounds-label">Rounds to play this session</label>
+                <div class="rounds-controls">
+                    <button id="rounds-dec" class="rounds-btn" title="Fewer rounds">−</button>
+                    <input id="rounds-input" class="rounds-input" type="number" value="400" min="1" max="9999">
+                    <button id="rounds-inc" class="rounds-btn" title="More rounds">+</button>
+                </div>
+                <span id="rounds-max-hint" class="rounds-hint">Progress is saved after every round — stop anytime</span>
+            </div>
+            <div class="start-actions">
+                <button id="start-btn" class="btn btn-primary hb-btn" disabled>Select Annotator Slot First</button>
+                <button id="reset-btn" class="btn btn-outline hb-btn hidden" title="Discard current progress and start from Round 1">Reset & Start New</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen hidden">
+        <!-- Street View Container -->
+        <div id="street-view-container">
+            <div id="panorama"></div>
+
+            <!-- Game HUD -->
+            <div id="game-hud">
+                <div class="hud-item">
+                    <span class="hud-label">Round</span>
+                    <span id="round-display" class="hud-value">1/5</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">⏱ Time</span>
+                    <span id="hud-timer" class="hud-value hud-timer">00:00</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Score</span>
+                    <span id="score-display" class="hud-value">0</span>
+                </div>
+                <div class="hud-item">
+                    <button id="export-btn" class="btn-export" title="Export progress to JSON">
+                        &#8681; Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Return to start button -->
+            <button id="return-btn" class="btn-icon" title="Return to start position">
+                ↺
+            </button>
+        </div>
+
+        <!-- Observations Panel (collapsible, left side) -->
+        <div id="observations-panel" class="obs-panel obs-collapsed">
+            <div id="obs-toggle" class="obs-toggle" title="Toggle observations panel">
+                <span class="obs-toggle-icon">📝</span>
+                <span class="obs-toggle-label">Observations</span>
+            </div>
+            <div class="obs-content">
+                <label for="observations-input" class="obs-label">What clues do you see?</label>
+                <textarea id="observations-input" class="obs-textarea"
+                    placeholder="e.g. Cyrillic text on signs, driving on left side, tropical vegetation, European-style architecture, road markings suggest Southeast Asia..."
+                    rows="6"></textarea>
+                <div class="obs-hint">
+                    <span class="obs-hint-icon">💡</span>
+                    <span>Note any signs, language, vegetation, road style, sun position, car types, etc.</span>
+                </div>
+                <div class="obs-footer">
+                    <div class="obs-char-count">
+                        <span id="obs-char-count">0</span> characters
+                    </div>
+                    <div class="obs-mic-area">
+                        <span id="mic-status" class="mic-status hidden">
+                            <span class="mic-dot"></span> Recording…
+                        </span>
+                        <button id="mic-btn" class="btn-mic" title="Hold to record, release to transcribe">
+                            🎙 Speak
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Container (Collapsible) -->
+        <div id="map-container" class="map-collapsed">
+            <div id="map"></div>
+            <button id="guess-btn" class="btn btn-guess" disabled>Make Guess</button>
+            <div id="map-toggle" class="map-toggle">
+                <span class="toggle-icon">▲</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen (per round) -->
+    <div id="result-screen" class="screen hidden">
+        <div id="result-map-container">
+            <div id="result-map"></div>
+        </div>
+        <div id="result-panel">
+            <div class="result-info">
+                <h2 id="result-location">Location Name</h2>
+                <div class="result-stats">
+                    <div class="stat">
+                        <span class="stat-label">Distance</span>
+                        <span id="result-distance" class="stat-value">0 km</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Points</span>
+                        <span id="result-points" class="stat-value">0</span>
+                    </div>
+                </div>
+                <div class="points-bar-container">
+                    <div id="points-bar" class="points-bar"></div>
+                </div>
+                <!-- Show what the human observed -->
+                <div id="result-observations" class="result-observations hidden">
+                    <div class="result-obs-header">📝 Your Observations</div>
+                    <p id="result-obs-text" class="result-obs-text"></p>
+                </div>
+            </div>
+            <button id="next-round-btn" class="btn btn-primary hb-btn">Next Round</button>
+        </div>
+    </div>
+
+    <!-- Final Results Screen -->
+    <div id="final-screen" class="screen hidden">
+        <div class="final-content">
+            <h1>Game Complete!</h1>
+            <div class="final-score">
+                <span class="final-score-label">Total Score</span>
+                <span id="final-score" class="final-score-value">0</span>
+                <span class="final-score-max">/ 25,000</span>
+            </div>
+            <div id="rounds-summary" class="rounds-summary">
+                <!-- Round summaries will be inserted here -->
+            </div>
+            <button id="play-again-btn" class="btn btn-primary hb-btn">Play Again</button>
+            <button id="export-final-btn" class="btn btn-export-final">&#8681; Download JSON</button>
+        </div>
+    </div>
+
+    <!-- Game JS (human baseline version) -->
+    <script src="/static/js/game_human.js?v={{ range(1, 99999) | random }}"></script>
+    <!-- Google Maps API - API key passed from server -->
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key={{ api_key }}&callback=initGame&loading=async"></script>
+</body>
+
+</html>

@@ -1,0 +1,572 @@
+/* CSS Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #6366f1;
+    --primary-hover: #4f46e5;
+    --accent-color: #f59e0b;
+    --success-color: #22c55e;
+    --error-color: #ef4444;
+    --bg-dark: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-hover: #334155;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --border-color: #334155;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+}
+
+body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* Screen Management */
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.3s ease;
+}
+
+.screen.hidden {
+    display: none !important;
+}
+
+/* Button Styles */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+    color: white;
+    box-shadow: var(--shadow);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow);
+}
+
+.btn-icon:hover {
+    background: var(--bg-card-hover);
+    transform: scale(1.1);
+}
+
+/* Start Screen */
+#start-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a2e 100%);
+}
+
+.start-content {
+    text-align: center;
+    padding: 60px 40px;
+    max-width: 900px;
+    width: 100%;
+}
+
+.game-title {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.game-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 40px;
+}
+
+.game-info {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 32px;
+    text-align: left;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-icon {
+    font-size: 24px;
+}
+
+/* Game Screen */
+#game-screen {
+    display: flex;
+    flex-direction: column;
+}
+
+#street-view-container {
+    flex: 1;
+    position: relative;
+}
+
+#panorama {
+    width: 100%;
+    height: 100%;
+}
+
+/* Game HUD */
+#game-hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    gap: 16px;
+    z-index: 100;
+}
+
+.hud-item {
+    background: var(--bg-card);
+    padding: 12px 20px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 80px;
+    box-shadow: var(--shadow);
+}
+
+.hud-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.hud-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.hud-timer {
+    color: var(--accent-color);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+}
+
+/* Return Button */
+#return-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+}
+
+/* Map Container */
+#map-container {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 100;
+    background: var(--bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    transition: all 0.3s ease;
+}
+
+#map-container.map-collapsed {
+    width: 300px;
+    height: 200px;
+    cursor: pointer;
+}
+
+#map-container.map-collapsed:hover {
+    transform: scale(1.02);
+}
+
+#map-container.map-expanded {
+    width: 500px;
+    height: 400px;
+}
+
+@media (max-width: 768px) {
+    #map-container.map-collapsed {
+        width: 150px;
+        height: 100px;
+    }
+
+    #map-container.map-expanded {
+        width: 90vw;
+        height: 60vh;
+        right: 5vw;
+        bottom: 10px;
+    }
+}
+
+#map {
+    width: 100%;
+    height: calc(100% - 60px);
+}
+
+/* Guess Button */
+.btn-guess {
+    width: calc(100% - 20px);
+    margin: 10px;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent-color), #d97706);
+    font-size: 14px;
+}
+
+.btn-guess:disabled {
+    background: var(--bg-card-hover);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Map Toggle */
+.map-toggle {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-dark);
+    padding: 4px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.map-toggle:hover {
+    opacity: 1;
+}
+
+.toggle-icon {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Result Screen */
+#result-screen {
+    display: flex;
+    flex-direction: column;
+}
+
+#result-map-container {
+    flex: 1;
+    position: relative;
+}
+
+#result-map {
+    width: 100%;
+    height: 100%;
+}
+
+#result-panel {
+    background: var(--bg-card);
+    padding: 24px;
+    border-top: 1px solid var(--border-color);
+}
+
+.result-info {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.result-info h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+}
+
+.result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+#result-distance {
+    color: var(--error-color);
+}
+
+#result-points {
+    color: var(--success-color);
+}
+
+/* Points Bar */
+.points-bar-container {
+    width: 100%;
+    max-width: 400px;
+    height: 8px;
+    background: var(--bg-dark);
+    border-radius: 4px;
+    margin: 0 auto 20px;
+    overflow: hidden;
+}
+
+.points-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--error-color), var(--accent-color), var(--success-color));
+    border-radius: 4px;
+    transition: width 1s ease-out;
+}
+
+/* Final Screen */
+#final-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a2e 100%);
+    overflow-y: auto;
+}
+
+.final-content {
+    text-align: center;
+    padding: 40px;
+    max-width: 600px;
+    width: 100%;
+}
+
+.final-content h1 {
+    font-size: 36px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, var(--success-color), var(--primary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.final-score {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+}
+
+.final-score-label {
+    display: block;
+    font-size: 14px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.final-score-value {
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--success-color);
+}
+
+.final-score-max {
+    font-size: 24px;
+    color: var(--text-muted);
+}
+
+/* Rounds Summary */
+.rounds-summary {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 32px;
+    text-align: left;
+}
+
+.round-summary-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 16px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+}
+
+.round-summary-item:last-child {
+    border-bottom: none;
+}
+
+.round-number {
+    font-weight: 600;
+    color: var(--primary-color);
+    min-width: 70px;
+}
+
+.round-location {
+    color: var(--text-secondary);
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.round-distance {
+    color: var(--text-muted);
+    font-size: 14px;
+    min-width: 80px;
+    text-align: right;
+}
+
+.round-points {
+    font-weight: 600;
+    color: var(--success-color);
+    min-width: 80px;
+    text-align: right;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+    .game-title {
+        font-size: 32px;
+    }
+
+    .round-summary-item {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .round-location {
+        grid-column: 1 / -1;
+        order: 1;
+    }
+
+    .round-number {
+        order: 2;
+    }
+
+    .round-distance {
+        order: 3;
+        text-align: left;
+    }
+
+    .round-points {
+        order: 4;
+        text-align: right;
+    }
+
+    .result-stats {
+        gap: 24px;
+    }
+
+    .stat-value {
+        font-size: 22px;
+    }
+
+    #game-hud {
+        left: 10px;
+        top: 10px;
+        gap: 8px;
+    }
+
+    .hud-item {
+        padding: 8px 12px;
+        min-width: 60px;
+    }
+
+    .hud-value {
+        font-size: 16px;
+    }
+
+    #return-btn {
+        right: 10px;
+        top: 10px;
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* Hide Google Maps UI Elements we don't want */
+.gm-style-cc,
+.gmnoprint:not(.gm-bundled-control) {
+    display: none !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-card-hover);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
